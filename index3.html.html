@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球議題挑戰賽</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #0d1b2a;
+            background-image: url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1920');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            transition: background-image 0.8s ease-in-out; color: white; overflow-x: hidden;
+        }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1; pointer-events: none; }
+        .main-container { position: relative; z-index: 10; width: 100%; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+
+        #intro-section, #quiz-section, #result-section { 
+            width: 90%; max-width: 800px; padding: 40px 20px; box-sizing: border-box; 
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+
+        #quiz-section, #result-section { display: none; }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.96); padding: 2rem; border-radius: 20px; 
+            color: #333; width: 100%; box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        #explanation-box {
+            display: none; background: #1e222e; color: white; padding: 18px;
+            border-radius: 15px; margin-top: 20px; text-align: left; line-height: 1.6;
+            border-left: 6px solid #ff4757; animation: fadeInUp 0.5s forwards;
+        }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .certificate-display {
+            background: white; color: #1e3c72; padding: 20px 40px; border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(255,255,255,0.2); position: relative;
+            margin-bottom: 20px; animation: certPopIn 0.8s ease-out forwards;
+            border: 2px solid #f1f1f1;
+        }
+        .score-percent { font-size: 3.5rem; font-weight: 900; line-height: 1; display: block; margin: 5px 0; }
+
+        @keyframes certPopIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        #message-list { width: 100%; max-height: 200px; overflow-y: auto; margin: 15px 0; text-align: left; }
+        .msg-item { background: rgba(255, 255, 255, 0.1); border-left: 4px solid #ff6b6b; padding: 12px; margin-bottom: 10px; border-radius: 8px; font-size: 0.95rem; }
+
+        .action-btn {
+            display: block; padding: 15px 40px; margin: 15px auto; background: #ff4757;
+            color: white; border: none; border-radius: 50px; cursor: pointer; font-size: 1.1rem; font-weight: bold;
+            transition: 0.3s;
+        }
+        .action-btn:hover { transform: scale(1.03); background: #ff6b6b; }
+
+        .option-btn {
+            display: block; width: 100%; padding: 14px; margin: 10px 0;
+            background: #fff; border: 2px solid #eee; border-radius: 10px;
+            cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s;
+        }
+        .correct { background: #2ed573 !important; color: white !important; border-color: #2ed573; }
+        .wrong { background: #ff4757 !important; color: white !important; border-color: #ff4757; }
+
+        .input-group { display: flex; gap: 8px; width: 100%; max-width: 600px; margin-top: 10px; }
+        input { flex: 1; padding: 14px; border-radius: 25px; border: none; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="main-container">
+        
+        <div id="intro-section">
+            <h1 style="font-size: 2.3rem; text-shadow: 0 0 20px #000; margin-bottom:25px;">🌍 全球電子廢棄物與童工議題挑戰賽</h1>
+            <p style="line-height:1.9; font-size:1.1rem; text-shadow: 2px 2px 8px #000; text-align: justify;">
+                當我們丟掉一支壞掉的手機、一台舊電腦，或是一條不再使用的充電線時，很少有人會思考這些電子產品最後去了哪裡。事實上，在世界的某些角落，這些電子廢棄物會被運送到大型回收場，而負責拆解它們的人，有時甚至是孩子。<br><br>
+                在印度的德里、中國廣東的貴嶼，以及奈及利亞的拉哥斯，這些地方都是全球知名的電子廢棄物集中地。在那裡，一些兒童每天必須拆解電子垃圾、焚燒零件或提取金屬，卻沒有任何防護措施，長期暴露在有毒化學物質與危險材料之中。<br><br>
+                2015 年，聯合國曾設定一個目標：希望在 2025 年前終結童工。然而十年過去，全球仍有約 1.38 億名兒童被迫工作，其中超過三分之一甚至無法上學。<br>
+                <div style="font-size: 1.25rem; font-weight: bold; margin-top: 25px; white-space: nowrap;">
+                    接下來，請透過下面的互動式問答，一起看看你對這些議題了解多少
+                </div>
+            </p>
+            <button class="action-btn" id="startBtn">開始互動問答</button>
+        </div>
+
+        <div id="quiz-section">
+            <div class="quiz-card">
+                <h3 id="question-text" style="margin-bottom:15px; font-size: 1.2rem;"></h3>
+                <div id="options-container"></div>
+                <div id="explanation-box">
+                    <strong id="ans-label" style="color:#2ed573; font-size:1.1rem;"></strong>
+                    <p id="note-text" style="margin-top:8px; font-size: 0.95rem;"></p>
+                    <button class="action-btn" id="nextBtn" style="background:#1e90ff; padding:10px 30px; font-size: 1rem;">下一題</button>
+                </div>
+            </div>
+            <p style="color: #fff; margin-top: 15px; font-size: 0.9rem;">進度：<span id="current-idx">1</span> / 7</p>
+        </div>
+
+        <div id="result-section">
+            <h2 style="font-size: 2rem; margin-bottom: 15px;">您對該議題的了解程度</h2>
+            
+            <div class="certificate-display">
+                <div style="font-weight:bold; letter-spacing:1px; font-size: 1rem;">最終得分</div>
+                <span class="score-percent" id="score-val">0%</span>
+                <div style="font-weight:bold; font-size: 0.9rem;" id="score-detail">答對 0 / 7 題</div>
+            </div>
+
+            <button class="action-btn" id="shareBtn" style="background:#6c5ce7; width: 100%; max-width: 350px; font-size: 1rem;">
+                🔗 分享給好友，看他們能得幾分？
+            </button>
+
+            <div style="width: 100%; margin-top: 25px;">
+                <p style="font-size: 1.05rem; font-weight: bold; margin-bottom: 5px; line-height: 1.5;">
+                    感謝您完成填答！<br>
+                    歡迎分享您的想法，建議或您認為值得討論的議題 :)
+                </p>
+                <div id="message-list"></div>
+                <div class="input-group">
+                    <input type="text" id="userInput" placeholder="寫下您的感想...">
+                    <button id="sendBtn" style="padding: 0 20px; background: #ff4757; color:white; border:none; border-radius:25px; cursor:pointer; font-weight:bold;">送出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAB9yMIKbafyWadefOP0GtthlLd4dVkdNI",
+            authDomain: "test-5dcf0.firebaseapp.com",
+            projectId: "test-5dcf0",
+            storageBucket: "test-5dcf0.firebasestorage.app",
+            messagingSenderId: "554381508763",
+            appId: "1:554381508763:web:fd82975c43c98a7dfc063e",
+            databaseURL: "https://test-5dcf0-default-rtdb.firebaseio.com" 
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const msgRef = ref(db, 'messages');
+
+        const questions = [
+            { q: "1. 以下哪個城市是印度著名的電子廢棄物回收地之一？", a: ["孟買", "新德里", "清奈", "加爾各答"], ans: 1, note: "印度德里擁有多個大型電子廢棄物回收區，一些回收工作是在非正式環境中進行，缺乏安全設備。兒童若參與拆解電子產品，可能會接觸到鉛、汞等有毒物質。", img: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=1200" },
+            { q: "2. 中國曾有一個地方因為大量拆解電子垃圾而聞名，這個地方是：", a: ["深圳", "上海", "廣東貴嶼", "廣州"], ans: 2, note: "廣東貴嶼曾被稱為全球最大的電子垃圾拆解地之一。過去大量廢棄電子產品被送到這裡，以手工方式拆解與焚燒，造成嚴重環境污染與健康問題。", img: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?q=80&w=1200" },
+            { q: "3. 在奈及利亞，哪座城市擁有非洲最大的電子廢棄物處理場之一？", a: ["阿布加", "拉哥斯", "卡諾", "伊巴丹"], ans: 1, note: "拉哥斯附近的電子垃圾場是非洲最大的電子廢棄物集中地之一。部分電子產品來自其他國家，工作環境通常缺乏安全保護。", img: "https://images.unsplash.com/photo-1595246140625-573b715d11dc?q=80&w=1200" },
+            { q: "4. 全球目前大約有多少名兒童從事童工工作？", a: ["約 5,000 萬人", "約 9,000 萬人", "約 1.38 億人", "約 2 億人"], ans: 2, note: "根據國際組織統計，目前全球約有 1.38 億名兒童從事童工工作。這些工作可能包括農業、工廠、採礦或回收電子廢棄物等。", img: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1200" },
+            { q: "5. 在全球童工問題中，哪一個地區的童工比例最高？", a: ["南亞", "東亞與太平洋", "撒哈拉以南非洲", "拉丁美洲"], ans: 2, note: "撒哈拉以南非洲的童工人數約 8,953 萬人，占全球約 65%，是童工問題最嚴重的地區之一。", img: "https://images.unsplash.com/photo-1489440543286-a69330151c0b?q=80&w=1200" },
+            { q: "6. 大約有多少比例的童工沒有上學，失去了改變未來的機會？", a: ["約 15%", "約 25%", "約 37%", "約 50%"], ans: 2, note: "全球約有 5,116 萬名童工沒有上學，約占所有童工的 37.2%，這代表許多孩子因此失去了接受教育與改變未來的機會。", img: "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1200" },
+            { q: "7. 在以下地區中，童工比例最低、情況相對較少的是：", a: ["北美洲", "中東與北非", "歐洲與中亞", "拉丁美洲"], ans: 0, note: "北美洲童工人數約 22.1 萬人，占全球約 0.2%，相較於其他地區比例較低，但童工問題仍存在於某些產業與非法勞動環境中。", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=1200" }
+        ];
+
+        let currentQ = 0, score = 0;
+        questions.forEach(q => { const img = new Image(); img.src = q.img; });
+
+        document.getElementById('startBtn').onclick = () => {
+            document.getElementById('intro-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'flex';
+            showQuestion();
+        };
+
+        function showQuestion() {
+            const qData = questions[currentQ];
+            document.getElementById('question-text').textContent = qData.q;
+            document.getElementById('current-idx').textContent = currentQ + 1;
+            document.body.style.backgroundImage = `url('${qData.img}')`;
+            document.getElementById('explanation-box').style.display = 'none';
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = "";
+            qData.a.forEach((text, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = text;
+                btn.onclick = () => {
+                    const all = document.querySelectorAll('.option-btn');
+                    all.forEach(b => b.style.pointerEvents = 'none');
+                    if (index === qData.ans) { btn.classList.add('correct'); score++; }
+                    else { btn.classList.add('wrong'); all[qData.ans].classList.add('correct'); }
+                    document.getElementById('ans-label').textContent = "正確答案：" + qData.a[qData.ans];
+                    document.getElementById('note-text').textContent = qData.note;
+                    document.getElementById('explanation-box').style.display = 'block';
+                };
+                optContainer.appendChild(btn);
+            });
+        }
+
+        document.getElementById('nextBtn').onclick = () => {
+            currentQ++;
+            if (currentQ < questions.length) showQuestion();
+            else {
+                document.getElementById('quiz-section').style.display = 'none';
+                document.getElementById('result-section').style.display = 'flex';
+                const percent = Math.round((score / questions.length) * 100);
+                document.getElementById('score-val').textContent = percent + "%";
+                document.getElementById('score-detail').textContent = `答對 ${score} / ${questions.length} 題`;
+                document.body.style.backgroundImage = `url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=1920')`;
+            }
+        };
+
+        document.getElementById('shareBtn').onclick = () => {
+            navigator.clipboard.writeText(window.location.href).then(() => alert("連結已複製！分享給好友吧！"));
+        };
+
+        document.getElementById('sendBtn').onclick = () => {
+            const text = document.getElementById('userInput').value;
+            if (text.trim()) { push(msgRef, { content: text }); document.getElementById('userInput').value = ""; }
+        };
+
+        onValue(msgRef, (snap) => {
+            const list = document.getElementById('message-list');
+            list.innerHTML = "";
+            const data = snap.val();
+            if (data) Object.values(data).reverse().forEach(msg => {
+                const div = document.createElement('div');
+                div.className = 'msg-item';
+                div.textContent = msg.content;
+                list.appendChild(div);
+            });
+        });
+    </script>
+</body>
+</html>
